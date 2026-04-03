@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velan Sites — Websites That Move People</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+        /* Smooth scroll wrapper */
+        html { overflow: hidden; height: 100%; }
+        body { height: 100%; overflow: hidden; }
+
+        .scroll-container {
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: auto;
+            -webkit-overflow-scrolling: touch;
+            will-change: transform;
+        }
+
+        /* Scroll progress */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #0071e3, #5ac8fa, #0071e3);
+            z-index: 9999;
+            transform-origin: left;
+            will-change: transform;
+        }
+
+        /* Dynamic background */
+        #dynamicBg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            transition: none;
+            will-change: background-color;
+        }
+
+        /* Noise overlay */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.025;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #1d1d1f 0%, #6e6e73 50%, #1d1d1f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-text-light {
+            background: linear-gradient(135deg, #ffffff 0%, #a1a1a6 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-text-blue {
+            background: linear-gradient(135deg, #2997ff 0%, #0071e3 50%, #5ac8fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Parallax orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            will-change: transform;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-scale.active { opacity: 1; transform: scale(1); }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-60px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-left.active { opacity: 1; transform: translateX(0); }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(60px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-right.active { opacity: 1; transform: translateX(0); }
+
+        .delay-1 { transition-delay: 0.08s; }
+        .delay-2 { transition-delay: 0.16s; }
+        .delay-3 { transition-delay: 0.24s; }
+        .delay-4 { transition-delay: 0.32s; }
+        .delay-5 { transition-delay: 0.4s; }
+        .delay-6 { transition-delay: 0.48s; }
+
+        /* Hero animation */
+        .hero-line {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: heroReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .hero-line:nth-child(1) { animation-delay: 0.15s; }
+        .hero-line:nth-child(2) { animation-delay: 0.3s; }
+        .hero-line:nth-child(3) { animation-delay: 0.45s; }
+        .hero-line:nth-child(4) { animation-delay: 0.6s; }
+        .hero-line:nth-child(5) { animation-delay: 0.75s; }
+        @keyframes heroReveal { to { opacity: 1; transform: translateY(0); } }
+
+        /* Glass */
+        .glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+        }
+        .glass-dark {
+            background: rgba(29, 29, 31, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+        }
+
+        /* Feature cards */
+        .feature-card {
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                        background 0.5s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px) scale(1.015);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.07);
+        }
+
+        /* Showcase parallax images */
+        .showcase-item {
+            overflow: hidden;
+            border-radius: 1.5rem;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .showcase-item:hover { transform: scale(1.01); }
+        .showcase-item img {
+            will-change: transform;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .showcase-item:hover img { transform: scale(1.06); }
+
+        /* Process line */
+        .process-line {
+            background: linear-gradient(180deg, #0071e3, #5ac8fa);
+        }
+
+        /* Button shine */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(to right, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+            transform: rotate(30deg) translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        .btn-shine:hover::after { transform: rotate(30deg) translateX(100%); }
+
+        /* Scroll indicator */
+        .scroll-indicator { animation: scrollBounce 2s ease-in-out infinite; }
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(8px); opacity: 0.4; }
+        }
+
+        /* Ticker */
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .ticker-track { animation: ticker 30s linear infinite; }
+
+        /* Grid bg */
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(0,0,0,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.025) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+        .grid-bg-light {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Section transition zones */
+        .section-zone { will-change: opacity, transform; }
+
+        /* Nav */
+        .nav-scrolled { border-bottom: 0.5px solid rgba(0,0,0,0.06); }
+
+        /* Mobile nav */
+        .mobile-menu {
+            transform: translateY(-100%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .mobile-menu.open { transform: translateY(0); }
+
+        /* Parallax text for sections */
+        .parallax-slow { will-change: transform; }
+        .parallax-fast { will-change: transform; }
+
+        /* Smooth color sections */
+        .color-light { color: #1d1d1f; }
+        .color-dark { color: #f5f5f7; }
+
+        .counter { font-variant-numeric: tabular-nums; }
+
+        /* Horizontal line decoration */
+        .line-accent {
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #0071e3, #5ac8fa);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Background -->
+    <div id="dynamicBg"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Floating Orbs (fixed, parallax) -->
+    <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden" id="orbContainer">
+        <div class="orb" id="orb1" style="width:600px;height:600px;background:radial-gradient(circle,#3b82f6,#6366f1);top:-10%;right:-5%;"></div>
+        <div class="orb" id="orb2" style="width:500px;height:500px;background:radial-gradient(circle,#8b5cf6,#a78bfa);bottom:-5%;left:-8%;"></div>
+        <div class="orb" id="orb3" style="width:400px;height:400px;background:radial-gradient(circle,#06b6d4,#22d3ee);top:40%;left:30%;"></div>
+        <div class="orb" id="orb4" style="width:350px;height:350px;background:radial-gradient(circle,#f59e0b,#fbbf24);top:60%;right:10%;opacity:0.15;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="max-w-[1200px] mx-auto px-6 h-14 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-[#1d1d1f] flex items-center justify-center">
+                    <span class="text-white text-sm font-semibold">V</span>
+                </div>
+                <span class="text-[#1d1d1f] font-semibold text-base tracking-tight nav-logo-text">Velan Sites</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-xs text-[#6e6e73] hover:text-[#1d1d1f] transition-colors duration-300 nav-link">Features</a>
+                <a href="#work" class="text-xs text-[#6e6e73] hover:text-[#1d1d1f] transition-colors duration-300 nav-link">Work</a>
+                <a href="#process" class="text-xs text-[#6e6e73] hover:text-[#1d1d1f] transition-colors duration-300 nav-link">Process</a>
+                <a href="#pricing" class="text-xs text-[#6e6e73] hover:text-[#1d1d1f] transition-colors duration-300 nav-link">Pricing</a>
+                <a href="#contact" class="text-xs font-medium text-white bg-[#1d1d1f] px-4 py-1.5 rounded-full hover:bg-[#424245] transition-colors duration-300 nav-cta">Get Started</a>
+            </div>
+            <button id="menuBtn" class="md:hidden p-2 -mr-2" aria-label="Menu">
+                <i data-lucide="menu" class="w-5 h-5 nav-icon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-40 glass flex flex-col items-center justify-center gap-8">
+        <a href="#features" class="text-2xl font-medium text-[#1d1d1f] mobile-link">Features</a>
+        <a href="#work" class="text-2xl font-medium text-[#1d1d1f] mobile-link">Work</a>
+        <a href="#process" class="text-2xl font-medium text-[#1d1d1f] mobile-link">Process</a>
+        <a href="#pricing" class="text-2xl font-medium text-[#1d1d1f] mobile-link">Pricing</a>
+        <a href="#contact" class="text-lg font-medium text-white bg-[#1d1d1f] px-8 py-3 rounded-full mobile-link">Get Started</a>
+    </div>
+
+    <!-- Scroll Container -->
+    <div class="scroll-container" id="scrollContainer">
+
+        <!-- Hero -->
+        <section class="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden" data-bg-color="#fbfbfd" data-section="hero">
+            <div class="relative z-10 text-center max-w-4xl mx-auto pt-14">
+                <div class="hero-line">
+                    <span class="inline-block text-xs font-medium tracking-widest uppercase text-[#86868b] mb-6 px-4 py-1.5 rounded-full border border-[#d2d2d7]/40">Website Design & Development</span>
+                </div>
+                <h1 class="hero-line">
+                    <span class="font-serif text-5xl md:text-7xl lg:text-[5.5rem] font-500 tracking-tight leading-[1.05]">Websites that</span>
+                </h1>
+                <h1 class="hero-line">
+                    <span class="font-serif text-5xl md:text-7xl lg:text-[5.5rem] font-500 tracking-tight leading-[1.05] gradient-text-blue italic">feel alive.</span>
+                </h1>
+                <p class="hero-line text-lg md:text-xl text-[#86868b] font-light max-w-xl mx-auto mt-8 leading-relaxed">
+                    We craft stunning, high-performance websites that captivate your audience and grow your business.
+                </p>
+                <div class="hero-line flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+                    <a href="#contact" class="btn-shine bg-[#0071e3] text-white text-sm font-medium px-8 py-3.5 rounded-full hover:bg-[#0077ED] transition-colors duration-300">Start Your Project</a>
+                    <a href="#work" class="text-sm font-medium text-[#0071e3] px-8 py-3.5 rounded-full hover:underline underline-offset-4 transition-all duration-300">View Our Work →</a>
+                </div>
+            </div>
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 scroll-indicator">
+                <i data-lucide="chevron-down" class="w-5 h-5 text-[#86868b]"></i>
+            </div>
+        </section>
+
+        <!-- Ticker -->
+        <section class="py-6 border-y border-[#d2d2d7]/25 overflow-hidden" data-bg-color="#fbfbfd">
+            <div class="ticker-track flex items-center gap-12 whitespace-nowrap" style="width:max-content;">
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">DESIGN</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">DEVELOPMENT</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">E-COMMERCE</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">BRANDING</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">SEO</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">PERFORMANCE</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">ANIMATION</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">RESPONSIVE</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">DESIGN</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">DEVELOPMENT</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">E-COMMERCE</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">BRANDING</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">SEO</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">PERFORMANCE</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">ANIMATION</span><span class="text-[#d2d2d7]">✦</span>
+                <span class="text-sm font-medium text-[#a1a1a6] tracking-wide">RESPONSIVE</span><span class="text-[#d2d2d7]">✦</span>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section id="features" class="py-32 px-6" data-bg-color="#f5f5f7">
+            <div class="max-w-[1080px] mx-auto">
+                <div class="text-center mb-20">
+                    <p class="reveal text-xs font-medium tracking-widest uppercase text-[#0071e3] mb-4">Capabilities</p>
+                    <h2 class="reveal delay-1 font-serif text-4xl md:text-6xl font-500 tracking-tight leading-tight">Built different.<br><span class="text-[#a1a1a6]">By design.</span></h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-5">
+                    <div class="feature-card reveal-scale delay-1 bg-white/70 rounded-3xl p-8 border border-black/[0.04] cursor-default">
+                        <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/[0.08] flex items-center justify-center mb-6"><i data-lucide="palette" class="w-6 h-6 text-[#0071e3]"></i></div>
+                        <h3 class="text-lg font-semibold mb-2 tracking-tight">Stunning Design</h3>
+                        <p class="text-sm text-[#86868b] leading-relaxed">Pixel-perfect interfaces crafted with obsessive attention to detail and visual harmony.</p>
+                    </div>
+                    <div class="feature-card reveal-scale delay-2 bg-white/70 rounded-3xl p-8 border border-black/[0.04] cursor-default">
+                        <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/[0.08] flex items-center justify-center mb-6"><i data-lucide="zap" class="w-6 h-6 text-[#0071e3]"></i></div>
+                        <h3 class="text-lg font-semibold mb-2 tracking-tight">Lightning Fast</h3>
+                        <p class="text-sm text-[#86868b] leading-relaxed">Optimized for speed with 100/100 Lighthouse scores. Every millisecond matters.</p>
+                    </div>
+                    <div class="feature-card reveal-scale delay-3 bg-white/70 rounded-3xl p-8 border border-black/[0.04] cursor-default">
+                        <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/[0.08] flex items-center justify-center mb-6"><i data-lucide="smartphone" class="w-6 h-6 text-[#0071e3]"></i></div>
+                        <h3 class="text-lg font-semibold mb-2 tracking-tight">Fully Responsive</h3>
+                        <p class="text-sm text-[#86868b] leading-relaxed">Flawless on every device. From the smallest phone to the widest display.</p>
+                    </div>
+                    <div class="feature-card reveal-scale delay-2 bg-white/70 rounded-3xl p-8 border border-black/[0.04] cursor-default">
+                        <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/[0.08] flex items-center justify-center mb-6"><i data-lucide="search" class="w-6 h-6 text-[#0071e3]"></i></div>
+                        <h3 class="text-lg font-semibold mb-2 tracking-tight">SEO Optimized</h3>
+                        <p class="text-sm text-[#86868b] leading-relaxed">Built-in search optimization so your site ranks higher and gets found faster.</p>
+                    </div>
+                    <div class="feature-card reveal-scale delay-3 bg-white/70 rounded-3xl p-8 border border-black/[0.04] cursor-default">
+                        <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/[0.08] flex items-center justify-center mb-6"><i data-lucide="shield-check" class="w-6 h-6 text-[#0071e3]"></i></div>
+                        <h3 class="text-lg font-semibold mb-2 tracking-tight">Secure & Reliable</h3>
+                        <p class="text-sm text-[#86868b] leading-relaxed">Enterprise-grade security with 99.9% uptime. Your site is always safe and online.</p>
+                    </div>
+                    <div class="feature-card reveal-scale delay-4 bg-white/70 rounded-3xl p-8 border border-black/[0.04] cursor-default">
+                        <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/[0.08] flex items-center justify-center mb-6"><i data-lucide="sparkles" class="w-6 h-6 text-[#0071e3]"></i></div>
+                        <h3 class="text-lg font-semibold mb-2 tracking-tight">Smooth Animations</h3>
+                        <p class="text-sm text-[#86868b] leading-relaxed">Delightful micro-interactions and scroll-driven animations that feel natural.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Showcase -->
+        <section id="work" class="py-32 px-6" data-bg-color="#ffffff">
+            <div class="max-w-[1200px] mx-auto">
+                <div class="text-center mb-20">
+                    <p class="reveal text-xs font-medium tracking-widest uppercase text-[#0071e3] mb-4">Selected Work</p>
+                    <h2 class="reveal delay-1 font-serif text-4xl md:text-6xl font-500 tracking-tight">See what we've<br><span class="text-[#a1a1a6]">been building.</span></h2>
+                </div>
+                <div class="space-y-6">
+                    <div class="reveal-scale delay-1 showcase-item border border-black/[0.04]" data-parallax-img>
+                        <div class="relative aspect-[16/7] overflow-hidden rounded-3xl">
+                            <img src="https://picsum.photos/seed/velan-p1/1400/612" alt="Project 1" class="w-full h-full object-cover parallax-img" data-speed="0.05">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-8 left-8 right-8">
+                                <span class="text-xs font-medium text-white/60 uppercase tracking-widest">E-Commerce</span>
+                                <h3 class="text-2xl md:text-3xl font-semibold text-white mt-1 tracking-tight">Lumière Fashion</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="reveal-left delay-2 showcase-item border border-black/[0.04]" data-parallax-img>
+                            <div class="relative aspect-[4/3] overflow-hidden rounded-3xl">
+                                <img src="https://picsum.photos/seed/velan-p2/700/525" alt="Project 2" class="w-full h-full object-cover parallax-img" data-speed="0.06">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="text-xs font-medium text-white/60 uppercase tracking-widest">SaaS</span>
+                                    <h3 class="text-xl font-semibold text-white mt-1 tracking-tight">Flowstack App</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reveal-right delay-2 showcase-item border border-black/[0.04]" data-parallax-img>
+                            <div class="relative aspect-[4/3] overflow-hidden rounded-3xl">
+                                <img src="https://picsum.photos/seed/velan-p3/700/525" alt="Project 3" class="w-full h-full object-cover parallax-img" data-speed="0.06">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="text-xs font-medium text-white/60 uppercase tracking-widest">Portfolio</span>
+                                    <h3 class="text-xl font-semibold text-white mt-1 tracking-tight">Aria Studio</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats (Dark) -->
+        <section class="py-32 px-6 relative overflow-hidden" data-bg-color="#1d1d1f" data-text-color="dark">
+            <div class="max-w-[1080px] mx-auto relative z-10">
+                <div class="text-center mb-20">
+                    <p class="reveal text-xs font-medium tracking-widest uppercase text-[#5ac8fa] mb-4">By the Numbers</p>
+                    <h2 class="reveal delay-1 font-serif text-4xl md:text-6xl font-500 tracking-tight text-[#f5f5f7]">Results that<br>speak volumes.</h2>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div class="reveal delay-1 text-center">
+                        <div class="text-4xl md:text-5xl font-semibold text-[#f5f5f7] counter" data-target="150">0</div>
+                        <div class="text-sm text-[#86868b] mt-2">Projects Delivered</div>
+                    </div>
+                    <div class="reveal delay-2 text-center">
+                        <div class="text-4xl md:text-5xl font-semibold text-[#f5f5f7] counter" data-target="98">0</div>
+                        <div class="text-sm text-[#86868b] mt-2">Client Satisfaction %</div>
+                    </div>
+                    <div class="reveal delay-3 text-center">
+                        <div class="text-4xl md:text-5xl font-semibold text-[#f5f5f7] counter" data-target="40">0</div>
+                        <div class="text-sm text-[#86868b] mt-2">Countries Served</div>
+                    </div>
+                    <div class="reveal delay-4 text-center">
+                        <div class="text-4xl md:text-5xl font-semibold text-[#f5f5f7]"><span class="counter" data-target="100">0</span></div>
+                        <div class="text-sm text-[#86868b] mt-2">Avg Lighthouse Score</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process -->
+        <section id="process" class="py-32 px-6" data-bg-color="#fbfbfd">
+            <div class="max-w-[1080px] mx-auto">
+                <div class="text-center mb-20">
+                    <p class="reveal text-xs font-medium tracking-widest uppercase text-[#0071e3] mb-4">Our Process</p>
+                    <h2 class="reveal delay-1 font-serif text-4xl md:text-6xl font-500 tracking-tight">Simple. Streamlined.<br><span class="text-[#a1a1a6]">Stress-free.</span></h2>
+                </div>
+                <div class="relative max-w-2xl mx-auto">
+                    <div class="absolute left-6 md:left-8 top-0 bottom-0 w-px process-line opacity-20"></div>
+                    <div class="reveal delay-1 flex gap-6 md:gap-8 mb-16">
+                        <div class="relative z-10 w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#0071e3] flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20"><span class="text-white font-semibold text-sm md:text-base">01</span></div>
+                        <div class="pt-2 md:pt-4">
+                            <h3 class="text-xl font-semibold tracking-tight mb-2">Discovery</h3>
+                            <p class="text-sm text-[#86868b] leading-relaxed">We learn about your business, goals, audience, and vision. Deep understanding drives exceptional outcomes.</p>
+                        </div>
+                    </div>
+                    <div class="reveal delay-2 flex gap-6 md:gap-8 mb-16">
+                        <div class="relative z-10 w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#0071e3] flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20"><span class="text-white font-semibold text-sm md:text-base">02</span></div>
+                        <div class="pt-2 md:pt-4">
+                            <h3 class="text-xl font-semibold tracking-tight mb-2">Design</h3>
+                            <p class="text-sm text-[#86868b] leading-relaxed">High-fidelity mockups crafted with precision. We iterate until every pixel feels exactly right.</p>
+                        </div>
+                    </div>
+                    <div class="reveal delay-3 flex gap-6 md:gap-8 mb-16">
+                        <div class="relative z-10 w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#0071e3] flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20"><span class="text-white font-semibold text-sm md:text-base">03</span></div>
+                        <div class="pt-2 md:pt-4">
+                            <h3 class="text-xl font-semibold tracking-tight mb-2">Develop</h3>
+                            <p class="text-sm text-[#86868b] leading-relaxed">Clean, semantic code brought to life with smooth animations and flawless interactions.</p>
+                        </div>
+                    </div>
+                    <div class="reveal delay-4 flex gap-6 md:gap-8">
+                        <div class="relative z-10 w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#0071e3] flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20"><span class="text-white font-semibold text-sm md:text-base">04</span></div>
+                        <div class="pt-2 md:pt-4">
+                            <h3 class="text-xl font-semibold tracking-tight mb-2">Launch</h3>
+                            <p class="text-sm text-[#86868b] leading-relaxed">Rigorous testing, deployment, and ongoing support. Your site goes live — and we're still here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonial -->
+        <section class="py-32 px-6" data-bg-color="#f5f5f7">
+            <div class="max-w-[780px] mx-auto text-center">
+                <div class="reveal">
+                    <div class="line-accent mx-auto mb-8"></div>
+                    <blockquote class="font-serif text-2xl md:text-4xl font-400 leading-snug tracking-tight text-[#1d1d1f]">
+                        "Velan Sites transformed our online presence completely. The attention to detail and smooth animations left our customers in awe."
+                    </blockquote>
+                    <div class="mt-10">
+                        <p class="font-semibold text-sm">Sarah Chen</p>
+                        <p class="text-sm text-[#86868b]">CEO, Lumière Fashion</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing -->
+        <section id="pricing" class="py-32 px-6" data-bg-color="#fbfbfd">
+            <div class="max-w-[1080px] mx-auto">
+                <div class="text-center mb-20">
+                    <p class="reveal text-xs font-medium tracking-widest uppercase text-[#0071e3] mb-4">Pricing</p>
+                    <h2 class="reveal delay-1 font-serif text-4xl md:text-6xl font-500 tracking-tight">Invest in your<br><span class="text-[#a1a1a6]">digital future.</span></h2>
+                    <p class="reveal delay-2 text-[#86868b] text-base mt-4 max-w-md mx-auto">Transparent pricing. No hidden fees. Just exceptional work.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-5">
+                    <div class="reveal-scale delay-1 bg-white/70 rounded-3xl p-8 border border-black/[0.04] flex flex-col">
+                        <h3 class="text-sm font-semibold text-[#86868b] uppercase tracking-widest">Starter</h3>
+                        <div class="mt-4 mb-6"><span class="text-4xl font-semibold tracking-tight">$2,500</span></div>
+                        <ul class="space-y-3 text-sm text-[#86868b] flex-1">
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Up to 5 pages</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Custom design</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Mobile responsive</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Basic SEO</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> 2 revisions</li>
+                        </ul>
+                        <a href="#contact" class="mt-8 block text-center text-sm font-medium text-[#0071e3] py-3 rounded-full border border-[#0071e3]/30 hover:bg-[#0071e3] hover:text-white transition-all duration-300">Get Started</a>
+                    </div>
+                    <div class="reveal-scale delay-2 bg-[#1d1d1f] rounded-3xl p-8 flex flex-col relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-[#0071e3] text-white text-[10px] font-semibold uppercase tracking-widest px-4 py-1.5 rounded-bl-2xl">Popular</div>
+                        <h3 class="text-sm font-semibold text-[#86868b] uppercase tracking-widest">Professional</h3>
+                        <div class="mt-4 mb-6"><span class="text-4xl font-semibold tracking-tight text-[#f5f5f7]">$5,000</span></div>
+                        <ul class="space-y-3 text-sm text-[#a1a1a6] flex-1">
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#5ac8fa]"></i> Up to 15 pages</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#5ac8fa]"></i> Premium design</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#5ac8fa]"></i> Advanced animations</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#5ac8fa]"></i> Full SEO setup</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#5ac8fa]"></i> CMS integration</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#5ac8fa]"></i> Unlimited revisions</li>
+                        </ul>
+                        <a href="#contact" class="btn-shine mt-8 block text-center text-sm font-medium text-white bg-[#0071e3] py-3 rounded-full hover:bg-[#0077ED] transition-colors duration-300">Get Started</a>
+                    </div>
+                    <div class="reveal-scale delay-3 bg-white/70 rounded-3xl p-8 border border-black/[0.04] flex flex-col">
+                        <h3 class="text-sm font-semibold text-[#86868b] uppercase tracking-widest">Enterprise</h3>
+                        <div class="mt-4 mb-6"><span class="text-4xl font-semibold tracking-tight">Custom</span></div>
+                        <ul class="space-y-3 text-sm text-[#86868b] flex-1">
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Unlimited pages</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Custom everything</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> E-commerce</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Web applications</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Priority support</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0071e3]"></i> Dedicated team</li>
+                        </ul>
+                        <a href="#contact" class="mt-8 block text-center text-sm font-medium text-[#0071e3] py-3 rounded-full border border-[#0071e3]/30 hover:bg-[#0071e3] hover:text-white transition-all duration-300">Contact Us</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section id="contact" class="py-32 px-6 relative overflow-hidden" data-bg-color="#1d1d1f" data-text-color="dark">
+            <div class="max-w-[780px] mx-auto relative z-10 text-center">
+                <p class="reveal text-xs font-medium tracking-widest uppercase text-[#5ac8fa] mb-4">Ready?</p>
+                <h2 class="reveal delay-1 font-serif text-4xl md:text-6xl font-500 tracking-tight text-[#f5f5f7] leading-tight">Let's build something<br><span class="gradient-text-light italic">extraordinary.</span></h2>
+                <p class="reveal delay-2 text-[#86868b] text-base mt-6 max-w-md mx-auto leading-relaxed">Tell us about your project and we'll get back to you within 24 hours.</p>
+                <form id="contactForm" class="reveal delay-3 mt-12 space-y-4 max-w-md mx-auto" onsubmit="return false;">
+                    <input type="text" placeholder="Your name" class="w-full bg-[#2c2c2e] text-[#f5f5f7] text-sm px-5 py-3.5 rounded-xl border border-[#3a3a3c] placeholder-[#6e6e73] focus:outline-none focus:border-[#0071e3] transition-colors duration-300">
+                    <input type="email" placeholder="Email address" class="w-full bg-[#2c2c2e] text-[#f5f5f7] text-sm px-5 py-3.5 rounded-xl border border-[#3a3a3c] placeholder-[#6e6e73] focus:outline-none focus:border-[#0071e3] transition-colors duration-300">
+                    <textarea placeholder="Tell us about your project" rows="4" class="w-full bg-[#2c2c2e] text-[#f5f5f7] text-sm px-5 py-3.5 rounded-xl border border-[#3a3a3c] placeholder-[#6e6e73] focus:outline-none focus:border-[#0071e3] transition-colors duration-300 resize-none"></textarea>
+                    <button type="submit" id="submitBtn" class="btn-shine w-full bg-[#0071e3] text-white text-sm font-medium py-3.5 rounded-xl hover:bg-[#0077ED] transition-colors duration-300">Send Message</button>
+                    <div id="formMsg" class="text-sm text-[#5ac8fa] hidden">Thanks! We'll be in touch soon.</div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-16 px-6 border-t border-[#3a3a3c]/40" data-bg-color="#1d1d1f" data-text-color="dark">
+            <div class="max-w-[1080px] mx-auto">
+                <div class="grid md:grid-cols-4 gap-10 mb-16">
+                    <div class="md:col-span-2">
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center"><span class="text-[#1d1d1f] text-sm font-semibold">V</span></div>
+                            <span class="text-[#f5f5f7] font-semibold text-base tracking-tight">Velan Sites</span>
+                        </div>
+                        <p class="text-sm text-[#86868b] leading-relaxed max-w-xs">Crafting exceptional websites that drive results. Based everywhere, building for everyone.</p>
+                        <div class="flex items-center gap-4 mt-6">
+                            <a href="#" class="text-[#86868b] hover:text-[#f5f5f7] transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                            <a href="#" class="text-[#86868b] hover:text-[#f5f5f7] transition-colors duration-300"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                            <a href="#" class="text-[#86868b] hover:text-[#f5f5f7] transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                            <a href="#" class="text-[#86868b] hover:text-[#f5f5f7] transition-colors duration-300"><i data-lucide="github" class="w-5 h-5"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold text-[#86868b] uppercase tracking-widest mb-4">Company</h4>
+                        <ul class="space-y-3">
+                            <li><a href="#" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">About</a></li>
+                            <li><a href="#work" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">Work</a></li>
+                            <li><a href="#process" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">Process</a></li>
+                            <li><a href="#" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">Careers</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold text-[#86868b] uppercase tracking-widest mb-4">Support</h4>
+                        <ul class="space-y-3">
+                            <li><a href="#contact" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">Contact</a></li>
+                            <li><a href="#" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">FAQ</a></li>
+                            <li><a href="#" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">Privacy</a></li>
+                            <li><a href="#" class="text-sm text-[#a1a1a6] hover:text-[#f5f5f7] transition-colors duration-300">Terms</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="pt-8 border-t border-[#3a3a3c]/30 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <p class="text-xs text-[#6e6e73]">© 2025 Velan Sites. All rights reserved.</p>
+                    <p class="text-xs text-[#6e6e73]">Designed & developed with care.</p>
+                </div>
+            </div>
+        </footer>
+
+    </div><!-- /scroll-container -->
+
+    <script>
+    lucide.createIcons();
+
+    // ========================
+    // Smooth Scroll Engine
+    // ========================
+    const scrollContainer = document.getElementById('scrollContainer');
+    const scrollProgress = document.getElementById('scrollProgress');
+    const dynamicBg = document.getElementById('dynamicBg');
+    const navbar = document.getElementById('navbar');
+    const orb1 = document.getElementById('orb1');
+    const orb2 = document.getElementById('orb2');
+    const orb3 = document.getElementById('orb3');
+    const orb4 = document.getElementById('orb4');
+
+    let currentScroll = 0;
+    let targetScroll = 0;
+    const lerpSpeed = 0.08;
+
+    // Gather sections with their bg colors
+    const sections = document.querySelectorAll('[data-bg-color]');
+    const sectionData = [];
+    sections.forEach(sec => {
+        sectionData.push({
+            el: sec,
+            color: sec.getAttribute('data-bg-color'),
+            textColor: sec.getAttribute('data-text-color') || 'light'
+        });
+    });
+
+    // Helper: lerp
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    // Helper: parse hex to rgb
+    function hexToRgb(hex) {
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return [r, g, b];
+    }
+
+    // Helper: rgb to string
+    function rgbStr(r, g, b) {
+        return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+    }
+
+    // Current interpolated bg color
+    let curBg = hexToRgb('#fbfbfd');
+
+    // Scroll reveal observer
+    const revealElements = document.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('active');
+        });
+    }, { threshold: 0.12, root: scrollContainer, rootMargin: '0px 0px -30px 0px' });
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Counter observer
+    const counters = document.querySelectorAll('.counter');
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const target = parseInt(el.getAttribute('data-target'));
+                const duration = 2000;
+                const start = performance.now();
+                const animate = (now) => {
+                    const elapsed = now - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.round(target * eased);
+                    if (progress < 1) requestAnimationFrame(animate);
+                    else el.textContent = target + (target === 98 ? '%' : '+');
+                };
+                requestAnimationFrame(animate);
+                counterObserver.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5, root: scrollContainer });
+    counters.forEach(c => counterObserver.observe(c));
+
+    // Listen to native scroll for target
+    scrollContainer.addEventListener('scroll', () => {
+        targetScroll = scrollContainer.scrollTop;
+    }, { passive: true });
+
+    // Smooth scroll links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            const id = a.getAttribute('href');
+            if (id === '#') return;
+            const target = scrollContainer.querySelector(id);
+            if (target) {
+                e.preventDefault();
+                targetScroll = target.offsetTop;
+                scrollContainer.scrollTo({ top: targetScroll, behavior: 'smooth' });
+            }
+        });
+    });
+
+    // Parallax images
+    const parallaxImgs = document.querySelectorAll('.parallax-img');
+
+    // ========================
+    // Main Animation Loop
+    // ========================
+    function animate() {
+        // Smooth lerp scroll
+        currentScroll = lerp(currentScroll, targetScroll, lerpSpeed);
+        const scrollY = currentScroll;
+        const maxScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+        const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
+
+        // Scroll progress bar
+        scrollProgress.style.transform = `scaleX(${progress})`;
+
+        // Determine which section we're in and interpolate bg color
+        let foundSection = sectionData[0];
+        let nextSection = sectionData[1] || sectionData[0];
+        for (let i = 0; i < sectionData.length; i++) {
+            const rect = sectionData[i].el.getBoundingClientRect();
+            const containerRect = scrollContainer.getBoundingClientRect();
+            const relativeTop = rect.top - containerRect.top;
+            if (relativeTop <= window.innerHeight * 0.5) {
+                foundSection = sectionData[i];
+                nextSection = sectionData[i + 1] || sectionData[i];
+            }
+        }
+
+        // Calculate blend factor between current and next section
+        const foundRect = foundSection.el.getBoundingClientRect();
+        const containerRect = scrollContainer.getBoundingClientRect();
+        const foundRelativeTop = foundRect.top - containerRect.top;
+        const foundHeight = foundRect.height;
+        let blend = 0;
+        if (foundHeight > 0) {
+            blend = Math.max(0, Math.min(1, (window.innerHeight * 0.5 - foundRelativeTop) / foundHeight));
+            blend = 1 - Math.abs(blend * 2 - 1);
+            blend = Math.pow(blend, 0.5);
+        }
+
+        const targetRgb = hexToRgb(foundSection.color);
+        const nextRgb = hexToRgb(nextSection.color);
+
+        // Smooth interpolate bg color
+        curBg[0] = lerp(curBg[0], targetRgb[0], 0.06);
+        curBg[1] = lerp(curBg[1], targetRgb[1], 0.06);
+        curBg[2] = lerp(curBg[2], targetRgb[2], 0.06);
+        dynamicBg.style.backgroundColor = rgbStr(curBg[0], curBg[1], curBg[2]);
+
+        // Nav state
+        const isDark = foundSection.textColor === 'dark';
+        if (scrollY > 20) {
+            if (isDark) {
+                navbar.className = 'fixed top-0 left-0 right-0 z-50 transition-all duration-500 glass-dark nav-scrolled';
+            } else {
+                navbar.className = 'fixed top-0 left-0 right-0 z-50 transition-all duration-500 glass nav-scrolled';
+            }
+        } else {
+            navbar.className = 'fixed top-0 left-0 right-0 z-50 transition-all duration-500';
+        }
+
+        // Nav text color for dark sections
+        const navLogoText = navbar.querySelector('.nav-logo-text');
+        const navLinks = navbar.querySelectorAll('.nav-link');
+        const navCta = navbar.querySelector('.nav-cta');
+        const navIcon = navbar.querySelector('.nav-icon');
+        if (isDark && scrollY > 20) {
+            if (navLogoText) navLogoText.style.color = '#f5f5f7';
+            navLinks.forEach(l => { l.style.color = '#a1a1a6'; l.onmouseenter = () => l.style.color = '#f5f5f7'; l.onmouseleave = () => l.style.color = '#a1a1a6'; });
+            if (navCta) { navCta.style.background = '#f5f5f7'; navCta.style.color = '#1d1d1f'; }
+            if (navIcon) navIcon.style.color = '#f5f5f7';
+        } else {
+            if (navLogoText) navLogoText.style.color = '';
+            navLinks.forEach(l => { l.style.color = ''; l.onmouseenter = null; l.onmouseleave = null; });
+            if (navCta) { navCta.style.background = ''; navCta.style.color = ''; }
+            if (navIcon) navIcon.style.color = '';
+        }
+
+        // Parallax orbs — different speeds and directions
+        const orbBaseY = scrollY * 0.001;
+        orb1.style.transform = `translate(${Math.sin(orbBaseY * 2) * 40}px, ${scrollY * -0.12}px) scale(${1 + Math.sin(orbBaseY) * 0.05})`;
+        orb2.style.transform = `translate(${Math.cos(orbBaseY * 1.5) * 50}px, ${scrollY * -0.08}px) scale(${1 + Math.cos(orbBaseY * 0.8) * 0.04})`;
+        orb3.style.transform = `translate(${Math.sin(orbBaseY * 1.2) * 60}px, ${scrollY * -0.15}px) scale(${1 + Math.sin(orbBaseY * 1.5) * 0.06})`;
+        orb4.style.transform = `translate(${Math.cos(orbBaseY * 0.9) * 45}px, ${scrollY * -0.1}px) scale(${1 + Math.cos(orbBaseY) * 0.03})`;
+
+        // Orb opacity shifts with scroll depth
+        const darkProgress = progress;
+        const orbOpacity = 0.35 - darkProgress * 0.15;
+        orb1.style.opacity = Math.max(0.05, orbOpacity);
+        orb2.style.opacity = Math.max(0.05, orbOpacity + 0.05);
+        orb3.style.opacity = Math.max(0.05, orbOpacity - 0.05);
+        orb4.style.opacity = Math.max(0.02, orbOpacity - 0.1);
+
+        // Orb color shift — warmer as you scroll deeper
+        const hueShift = progress * 30;
+        orb1.style.background = `radial-gradient(circle, hsl(${220 + hueShift}, 80%, 60%), hsl(${250 + hueShift}, 70%, 55%))`;
+        orb2.style.background = `radial-gradient(circle, hsl(${260 + hueShift}, 60%, 65%), hsl(${280 + hueShift}, 50%, 60%))`;
+        orb3.style.background = `radial-gradient(circle, hsl(${190 + hueShift}, 70%, 55%), hsl(${200 + hueShift}, 80%, 60%))`;
+        orb4.style.background = `radial-gradient(circle, hsl(${40 + hueShift}, 90%, 60%), hsl(${50 + hueShift}, 85%, 55%))`;
+
+        // Parallax images
+        parallaxImgs.forEach(img => {
+            const speed = parseFloat(img.getAttribute('data-speed')) || 0.05;
+            const rect = img.closest('[data-parallax-img]').getBoundingClientRect();
+            const containerRect = scrollContainer.getBoundingClientRect();
+            const offset = rect.top - containerRect.top;
+            const centerOffset = offset - window.innerHeight / 2;
+            img.style.transform = `translateY(${centerOffset * speed}px) scale(1.06)`;
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+    // ========================
+    // Mobile Menu
+    // ========================
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+    menuBtn.addEventListener('click', () => {
+        menuOpen = !menuOpen;
+        mobileMenu.classList.toggle('open', menuOpen);
+        scrollContainer.style.overflow = menuOpen ? 'hidden' : '';
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+            menuOpen = false;
+            mobileMenu.classList.remove('open');
+            scrollContainer.style.overflow = '';
+        });
+    });
+
+    // ========================
+    // Form
+    // ========================
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const msg = document.getElementById('formMsg');
+        const btn = document.getElementById('submitBtn');
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.textContent = 'Send Message';
+            btn.disabled = false;
+            msg.classList.remove('hidden');
+            this.reset();
+            setTimeout(() => msg.classList.add('hidden'), 4000);
+        }, 1500);
+    });
+
+    // Handle anchor clicks properly with scroll container
+    window.addEventListener('load', () => {
+        if (window.location.hash) {
+            const target = scrollContainer.querySelector(window.location.hash);
+            if (target) {
+                setTimeout(() => {
+                    targetScroll = target.offsetTop;
+                    scrollContainer.scrollTo({ top: targetScroll, behavior: 'smooth' });
+                }, 300);
+            }
+        }
+    });
+    </script>
+</body>
+</html>
